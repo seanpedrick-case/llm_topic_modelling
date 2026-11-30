@@ -2995,6 +2995,13 @@ def _pass_through_summarisation_outputs(
     """Build summarisation-step outputs with empty summaries and no LLM calls."""
     tic = time.perf_counter()
 
+    # Sentiment is optional upstream (omitted when sentiment is not assessed).
+    # Normalise to a placeholder value so the merge keys and output schemas
+    # stay consistent, matching summarise_output_topics.
+    for _df in (sampled_reference_table_df, topic_summary_df, reference_table_df):
+        if "Sentiment" not in _df.columns:
+            _df["Sentiment"] = "Not assessed"
+
     reference_table_df_revised = reference_table_df.copy()
     reference_table_df_revised = blank_summary_columns(reference_table_df_revised)
     reference_table_df_revised["Revised summary"] = ""
@@ -3040,7 +3047,12 @@ def _pass_through_summarisation_outputs(
         "Topic number", axis=1, errors="ignore"
     )
     merge_cols = ["General topic", "Subtopic", "Sentiment", "Group"]
-    merge_cols = [c for c in merge_cols if c in reference_table_df_revised.columns]
+    merge_cols = [
+        c
+        for c in merge_cols
+        if c in reference_table_df_revised.columns
+        and c in topic_summary_df_revised.columns
+    ]
     topic_merge_cols = [
         c
         for c in merge_cols + ["Topic number", "Revised summary"]
