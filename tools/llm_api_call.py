@@ -4474,7 +4474,7 @@ def extract_topics(
 
         for i in topics_loop:
             reported_batch_no = latest_batch_completed + 1
-            print("Running response batch:", reported_batch_no)
+            print(f"Running response batch: {reported_batch_no}/{num_batches}")
 
             # Call the function to prepare the input table
             (

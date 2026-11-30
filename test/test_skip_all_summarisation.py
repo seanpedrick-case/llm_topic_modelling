@@ -61,6 +61,40 @@ class TestSkipAllSummarisation(unittest.TestCase):
         self.assertEqual(topic_out["Revised summary"].iloc[0], "")
         self.assertNotIn("Summary", ref_out.columns)
 
+    def test_pass_through_summarisation_outputs_without_sentiment_column(self):
+        # With sentiment_checkbox == "Do not assess sentiment",
+        # create_topic_summary_df_from_reference_table omits the Sentiment
+        # column from the topic summary while the reference table keeps it.
+        reference = pd.DataFrame(
+            {
+                "Response ID": ["1", "2"],
+                "General topic": ["Housing", "Housing"],
+                "Subtopic": ["Repairs", "Repairs"],
+                "Sentiment": ["Not assessed", "Not assessed"],
+                "Summary": ["s1", "s2"],
+                "Group": ["All", "All"],
+            }
+        )
+        topics = pd.DataFrame(
+            {
+                "General topic": ["Housing"],
+                "Subtopic": ["Repairs"],
+                "Group": ["All"],
+                "Number of responses": [2],
+                "Summary": ["ignored"],
+            }
+        )
+        _, topic_out, ref_out, *_ = _pass_through_summarisation_outputs(
+            reference, topics, reference, []
+        )
+        self.assertFalse(topic_out.empty)
+        self.assertFalse(ref_out.empty)
+        self.assertEqual(topic_out["Revised summary"].iloc[0], "")
+        self.assertIn("Sentiment", topic_out.columns)
+        self.assertEqual(topic_out["Sentiment"].iloc[0], "Not assessed")
+        self.assertEqual(ref_out["Topic number"].iloc[0], 1)
+        self.assertNotIn("Summary", ref_out.columns)
+
 
 if __name__ == "__main__":
     unittest.main()
